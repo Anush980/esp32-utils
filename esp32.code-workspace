@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "../../../../Personal_Project/esp32"
+		},
+		{
+			"name": "check",
+			"path": "."
+		}
+	],
+	"settings": {}
+}
