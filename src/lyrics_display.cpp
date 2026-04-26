@@ -1,72 +1,70 @@
-// #include <Arduino.h>
-// #include <SPI.h>
-// #include <Adafruit_GFX.h>
-// #include <Adafruit_ILI9341.h>
-// #include "lyrics.h" 
-// // TFT pins
-// #define TFT_CS   15
-// #define TFT_DC   2
-// #define TFT_RST  4
+#include <Arduino.h>
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ILI9341.h>
+#include "lyrics_display.h"
+#include "lyrics.h"
 
-// Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
+// TFT pins
+#define TFT_CS   15
+#define TFT_DC   2
+#define TFT_RST  4
 
-// const int textSize = 2;           // text size
-// const int typingDelay = 100;      // ms per character
+static Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 
-// // Function to type a line letter by letter
-// void typeLine(const char* line) {
-//     int charWidth = 6 * textSize;   // approximate char width
-//     int charHeight = 8 * textSize;  // approximate char height
-//     int cursorX = 0;
-//     int cursorY = 0;
+const int textSize = 2;
+const int typingDelay = 100;
 
-//     // Check if the whole line fits horizontally
-//     int16_t x1, y1;
-//     uint16_t w, h;
-//     tft.getTextBounds(line, 0, 0, &x1, &y1, &w, &h);
+// 🔥 internal function
+void typeLine(const char* line) {
+    int charWidth = 6 * textSize;
+    int charHeight = 8 * textSize;
+    int cursorX = 0;
+    int cursorY = 0;
 
-//     if (w < tft.width()) {
-//         cursorX = (tft.width() - w) / 2;        // center horizontally
-//         cursorY = (tft.height() - h) / 2;       // center vertically
-//     }
+    int16_t x1, y1;
+    uint16_t w, h;
+    tft.getTextBounds(line, 0, 0, &x1, &y1, &w, &h);
 
-//     for (int i = 0; line[i] != '\0'; i++) {
-//         tft.setCursor(cursorX, cursorY);
-//         tft.print(line[i]);
-//         cursorX += charWidth;
+    if (w < tft.width()) {
+        cursorX = (tft.width() - w) / 2;
+        cursorY = (tft.height() - h) / 2;
+    }
 
-//         // Wrap if exceed width
-//         if (cursorX + charWidth > tft.width()) {
-//             cursorX = 0;
-//             cursorY += charHeight;
+    for (int i = 0; line[i] != '\0'; i++) {
+        tft.setCursor(cursorX, cursorY);
+        tft.print(line[i]);
+        cursorX += charWidth;
 
-//             // Clear screen if bottom reached
-//             if (cursorY + charHeight > tft.height()) {
-//                 tft.fillScreen(ILI9341_BLACK);
-//                 cursorY = 0;
-//             }
-//         }
+        if (cursorX + charWidth > tft.width()) {
+            cursorX = 0;
+            cursorY += charHeight;
 
-//         delay(typingDelay);
-//     }
-// }
+            if (cursorY + charHeight > tft.height()) {
+                tft.fillScreen(ILI9341_BLACK);
+                cursorY = 0;
+            }
+        }
 
-// void setup() {
-//     Serial.begin(115200);
+        delay(typingDelay);
+    }
+}
 
-//     tft.begin();
-//     tft.setRotation(1);
-//     tft.fillScreen(ILI9341_BLACK);
-//     tft.setTextColor(ILI9341_WHITE);
-//     tft.setTextSize(textSize);
-// }
+void initLyricsDisplay() {
+    tft.begin();
+    tft.setRotation(1);
+    tft.fillScreen(ILI9341_BLACK);
+    tft.setTextColor(ILI9341_WHITE);
+    tft.setTextSize(textSize);
+}
 
-// void loop() {
-//     for (int line = 0; line < totalLines; line++) {
-//         tft.fillScreen(ILI9341_BLACK);  // clear for new line
-//         typeLine(lyrics[line]);
-//         delay(1000);                     // pause between lines
-//     }
+void runLyricsDisplay() {
+    static int currentLine = 0;
 
-//     while (1);  // stop after displaying all lines
-// }
+    if (currentLine < totalLines) {
+        tft.fillScreen(ILI9341_BLACK);
+        typeLine(lyrics[currentLine]);
+        delay(1000);
+        currentLine++;
+    }
+}
